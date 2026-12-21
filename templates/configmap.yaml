@@ -12,7 +12,7 @@ metadata:
   annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
   {{- end }}
 data:
-  DOMAIN: https://{{ .Values.ingress.hostname }}
+  DOMAIN: https://{{ if .Values.ingressRoute.enabled }}{{ .Values.ingressRoute.hostname }}{{ else }}{{ .Values.ingress.hostname }}{{ end }}
   {{- if and .Values.smtp.host .Values.smtp.from | quote }}
   SMTP_HOST: {{ .Values.smtp.host | quote }}
   SMTP_SECURITY: {{ .Values.smtp.security | quote }}
