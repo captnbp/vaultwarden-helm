@@ -483,6 +483,53 @@ service:
 ## vaultwarden IngressRoute (Traefik CRD) parameters
 ## NOTE: ingressRoute and ingress are mutually exclusive — enable only one.
 ##
+## Traefik Middleware resources created by the chart (only when ingressRoute.enabled is true)
+##
+middleware:
+  ## Security headers middleware (HSTS, nosniff, referrer-policy, permissions-policy, etc.)
+  ##
+  securityHeaders:
+    ## @param middleware.securityHeaders.enabled Create the security-headers Middleware resource
+    ##
+    enabled: false
+    ## @param middleware.securityHeaders.name Name of the Middleware. Defaults to "<fullname>-security-headers"
+    ##
+    name: ""
+    ## @param middleware.securityHeaders.autoAttach Automatically prepend this middleware to all IngressRoute routes (main and admin)
+    ##
+    autoAttach: false
+    ## @param middleware.securityHeaders.headers Middleware headers spec (Traefik Headers middleware)
+    ##
+    headers:
+      ## @param middleware.securityHeaders.headers.contentTypeNosniff Set X-Content-Type-Options: nosniff
+      ##
+      contentTypeNosniff: true
+      ## @param middleware.securityHeaders.headers.customResponseHeaders Custom response headers to set (empty string removes the header)
+      ##
+      customResponseHeaders:
+        X-Powered-By: ""
+        X-Robots-Tag: "noindex,nofollow,none,noarchive,nosnippet,notranslate,noimageindex"
+        server: ""
+      ## @param middleware.securityHeaders.headers.forceSTSHeader Force the STS header on all responses
+      ##
+      forceSTSHeader: true
+      ## @param middleware.securityHeaders.headers.permissionsPolicy Permissions-Policy header value
+      ##
+      permissionsPolicy: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), vr=()"
+      ## @param middleware.securityHeaders.headers.referrerPolicy Referrer-Policy header value
+      ##
+      referrerPolicy: "same-origin"
+      ## @param middleware.securityHeaders.headers.stsIncludeSubdomains Include subdomains in HSTS
+      ##
+      stsIncludeSubdomains: true
+      ## @param middleware.securityHeaders.headers.stsPreload Enable HSTS preload
+      ##
+      stsPreload: true
+      ## @param middleware.securityHeaders.headers.stsSeconds HSTS max-age in seconds (315360000 = 10 years)
+      ##
+      stsSeconds: 315360000
+
+##
 ingressRoute:
   ## @param ingressRoute.enabled Enable IngressRoute (Traefik CRD) generation for vaultwarden
   ##

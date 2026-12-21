@@ -1,0 +1,20 @@
+{{/*
+Traefik Middleware resources for vaultwarden. Requires the Traefik Kubernetes
+CRD provider (Middleware CRD) and ingressRoute.enabled=true.
+*/}}
+{{- if and .Values.ingressRoute.enabled .Values.middleware.securityHeaders.enabled }}
+{{- $fullname := include "common.names.fullname" . }}
+{{- $mwName := default (printf "%s-security-headers" $fullname) .Values.middleware.securityHeaders.name }}
+apiVersion: {{ .Values.ingressRoute.apiVersion | default "traefik.io/v1alpha1" }}
+kind: Middleware
+metadata:
+  name: {{ $mwName }}
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: vaultwarden
+  {{- if .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.render" ( dict "value" .Values.commonAnnotations "context" $ ) | nindent 4 }}
+  {{- end }}
+spec:
+  headers: {{- toYaml .Values.middleware.securityHeaders.headers | nindent 4 }}
+{{- end }}

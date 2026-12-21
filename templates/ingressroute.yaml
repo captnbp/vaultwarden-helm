@@ -23,6 +23,11 @@ rule (PathPrefix(`/admin`)) is longer than the catch-all PathPrefix(`/`).
 {{- range .Values.ingressRoute.extraHosts }}
 {{- $hosts = append $hosts (dict "name" .name "path" (default "/" .path)) }}
 {{- end }}
+{{- $secHeadersMw := dict "name" (default (printf "%s-security-headers" $fullname) .Values.middleware.securityHeaders.name) }}
+{{- $mainMiddlewares := deepCopy .Values.ingressRoute.middlewares }}
+{{- if and .Values.middleware.securityHeaders.enabled .Values.middleware.securityHeaders.autoAttach }}
+{{- $mainMiddlewares = prepend $mainMiddlewares $secHeadersMw }}
+{{- end }}
 apiVersion: {{ .Values.ingressRoute.apiVersion | default "traefik.io/v1alpha1" }}
 kind: IngressRoute
 metadata:
@@ -41,9 +46,9 @@ spec:
     {{- range $hosts }}
     - match: {{ printf "Host(`%s`) && PathPrefix(`%s`)" .name .path | quote }}
       kind: Rule
-      {{- if $.Values.ingressRoute.middlewares }}
+      {{- if $mainMiddlewares }}
       middlewares:
-        {{- range $.Values.ingressRoute.middlewares }}
+        {{- range $mainMiddlewares }}
         - name: {{ .name }}
           {{- if .namespace }}
           namespace: {{ .namespace | quote }}
@@ -105,7 +110,10 @@ spec:
     {{- range $hosts }}
     - match: {{ printf "Host(`%s`) && PathPrefix(`%s`)" .name $.Values.ingressRoute.admin.path | quote }}
       kind: Rule
-      {{- $adminMiddlewares := default $.Values.ingressRoute.middlewares $.Values.ingressRoute.admin.middlewares }}
+      {{- $adminMiddlewares := default $.Values.ingressRoute.middlewares $.Values.ingressRoute.admin.middlewares | deepCopy }}
+      {{- if and $.Values.middleware.securityHeaders.enabled $.Values.middleware.securityHeaders.autoAttach }}
+      {{- $adminMiddlewares = prepend $adminMiddlewares $secHeadersMw }}
+      {{- end }}
       {{- if $adminMiddlewares }}
       middlewares:
         {{- range $adminMiddlewares }}

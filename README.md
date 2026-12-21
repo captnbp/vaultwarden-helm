@@ -349,6 +349,10 @@ $ helm delete --purge my-release
 | `service.extraHeadlessPorts`       | Extra ports to expose on vaultwarden headless service                                                                            | `[]`                     |
 | `service.ipFamilyPolicy`           | Controller Service ipFamilyPolicy (optional, cloud specific)                                                                     | `PreferDualStack`        |
 | `service.ipFamilies`               | Controller Service ipFamilies (optional, cloud specific)                                                                         | `[]`                     |
+| `middleware.securityHeaders.enabled`  | Create the security-headers Middleware resource (Traefik)                                                  | `false`                  |
+| `middleware.securityHeaders.name`       | Name of the Middleware. Defaults to `<fullname>-security-headers`                                          | `""`                     |
+| `middleware.securityHeaders.autoAttach` | Automatically prepend this middleware to all IngressRoute routes (main and admin)                            | `false`                  |
+| `middleware.securityHeaders.headers`    | Middleware headers spec (Traefik Headers middleware: HSTS, nosniff, referrer-policy, permissions-policy...)  | (see values.yaml)          |
 | `ingressRoute.enabled`             | Enable IngressRoute (Traefik CRD) generation for vaultwarden                                                                    | `false`                  |
 | `ingressRoute.apiVersion`          | Force IngressRoute API version: traefik.io/v1alpha1 (Traefik v3, default) or traefik.containo.us/v1alpha1 (Traefik v2)          | `traefik.io/v1alpha1`    |
 | `ingressRoute.hostname`            | Default host for the IngressRoute record                                                                                         | `vaultwarden.local`      |

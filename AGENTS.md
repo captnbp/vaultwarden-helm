@@ -31,6 +31,7 @@ vaultwarden-helm/
 │   ├── service.yaml            # Service ClusterIP
 │   ├── ingress.yaml            # Ingress (standard Kubernetes)
 │   ├── ingressroute.yaml       # IngressRoute (Traefik CRD, mutually exclusive with ingress)
+│   ├── middleware.yaml         # Traefik Middleware (security-headers, optionnel)
 │   ├── configmap.yaml          # ConfigMap (variables d'environnement Vaultwarden)
 │   ├── secrets.yaml            # Secrets (admin token, DB credentials, etc.)
 │   ├── externaldb-secret.yaml  # Secret pour base de données externe (optionnel)
