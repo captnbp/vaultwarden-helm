@@ -6,3 +6,4 @@ values-test.yaml
 values-*
 charts
 artifacthub-repo.yml
+plan-*.md
