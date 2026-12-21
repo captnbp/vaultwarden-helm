@@ -4,7 +4,7 @@ annotations:
     - name: vaultwarden
       image: docker.io/vaultwarden/server:1.38.0-alpine
     - name: postgresql
-      image: ghcr.io/cloudnative-pg/postgresql:18.4-system-trixie
+      image: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
   artifacthub.io/license: MIT
   artifacthub.io/containsSecurityUpdates: "false"
 name: vaultwarden

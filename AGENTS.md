@@ -88,11 +88,12 @@ Lire attentivement les release notes de la version cible sur GitHub. Identifier 
 1. Mettre à jour `image.tag` dans `values.yaml` avec le nouveau tag (ex. `1.38.0-alpine`).
 2. Mettre à jour `appVersion` dans `Chart.yaml`.
 3. Mettre à jour l'annotation `artifacthub.io/images` dans `Chart.yaml`.
-4. Si nouvelles options : les ajouter dans `values.yaml` + templates concernés.
-5. Si breaking changes : implémenter la gestion dans les templates.
-6. Incrémenter `version` dans `Chart.yaml` (patch ou mineure selon le cas).
-7. Régénérer le README si `values.yaml` a changé.
-8. Valider avec `helm dependency update && helm lint . && helm template . --debug`.
+4. **Mettre à jour l'image PostgreSQL CNPG** : consulter le catalogue officiel <https://github.com/cloudnative-pg/artifacts/blob/main/image-catalogs/catalog-system-trixie.yaml> pour trouver la dernière version mineure disponible (ex. `18.7`). Mettre à jour `auxiliaryImage.tag` dans `values.yaml` (format `<version>-system-trixie`, sans la date) et l'annotation `artifacthub.io/images` pour `postgresql` dans `Chart.yaml`.
+5. Si nouvelles options : les ajouter dans `values.yaml` + templates concernés.
+6. Si breaking changes : implémenter la gestion dans les templates.
+7. Incrémenter `version` dans `Chart.yaml` (patch ou mineure selon le cas).
+8. Régénérer le README si `values.yaml` a changé.
+9. Valider avec `helm dependency update && helm lint . && helm template . --debug`.
 
 ## Release d'une nouvelle version du chart
 
