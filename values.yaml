@@ -507,6 +507,10 @@ middleware:
         X-Powered-By: ""
         X-Robots-Tag: "noindex,nofollow,none,noarchive,nosnippet,notranslate,noimageindex"
         server: ""
+        # WebAuthn / passkeys requirements: disable the legacy XSS auditor and
+        # remove X-Frame-Options so passkey ceremonies can run in cross-origin iframes
+        X-XSS-Protection: "0"
+        X-Frame-Options: ""
       ## @param middleware.securityHeaders.headers.forceSTSHeader Force the STS header on all responses
       ##
       forceSTSHeader: true
