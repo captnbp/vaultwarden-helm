@@ -510,13 +510,9 @@ middleware:
         # WebAuthn / passkeys requirements: disable the legacy XSS auditor and
         # remove X-Frame-Options so passkey ceremonies can run in cross-origin iframes
         X-XSS-Protection: "0"
-        X-Frame-Options: ""
       ## @param middleware.securityHeaders.headers.forceSTSHeader Force the STS header on all responses
       ##
       forceSTSHeader: true
-      ## @param middleware.securityHeaders.headers.permissionsPolicy Permissions-Policy header value
-      ##
-      permissionsPolicy: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), vr=()"
       ## @param middleware.securityHeaders.headers.referrerPolicy Referrer-Policy header value
       ##
       referrerPolicy: "same-origin"
