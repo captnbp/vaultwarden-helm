@@ -18,8 +18,8 @@ graph TB
     end
 
     subgraph K8s["Kubernetes Cluster"]
-        subgraph IngressNS["Ingress Namespace<br/>ingress-nginx or traefik"]
-            Ingress[Ingress Controller<br/>nginx/traefik]
+        subgraph IngressNS["Ingress Namespace<br/>traefik or other ingress controller"]
+            Ingress[Ingress Controller<br/>traefik/other]
         end
 
         subgraph MonitoringNS["kube-prometheus-stack Namespace<br/>Optional"]
@@ -349,12 +349,24 @@ $ helm delete --purge my-release
 | `service.extraHeadlessPorts`       | Extra ports to expose on vaultwarden headless service                                                                            | `[]`                     |
 | `service.ipFamilyPolicy`           | Controller Service ipFamilyPolicy (optional, cloud specific)                                                                     | `PreferDualStack`        |
 | `service.ipFamilies`               | Controller Service ipFamilies (optional, cloud specific)                                                                         | `[]`                     |
-| `ingress.enabled`                  | Enable ingress record generation for vaultwarden                                                                                 | `true`                   |
+| `ingressRoute.enabled`             | Enable IngressRoute (Traefik CRD) generation for vaultwarden                                                                    | `false`                  |
+| `ingressRoute.apiVersion`          | Force IngressRoute API version: traefik.io/v1alpha1 (Traefik v3, default) or traefik.containo.us/v1alpha1 (Traefik v2)          | `traefik.io/v1alpha1`    |
+| `ingressRoute.hostname`            | Default host for the IngressRoute record                                                                                         | `vaultwarden.local`      |
+| `ingressRoute.path`                | Default path for the IngressRoute record                                                                                         | `/`                      |
+| `ingressRoute.entryPoints`         | Traefik entryPoints the IngressRoute binds to (e.g. websecure). Empty binds to all entry points.                                 | `[]`                     |
+| `ingressRoute.annotations`         | Additional annotations for the IngressRoute resource                                                                             | `{}`                     |
+| `ingressRoute.middlewares`         | Traefik Middlewares attached to the IngressRoute routes. A namespace defaults to the release namespace.                         | `[]`                     |
+| `ingressRoute.tls.enabled`         | Enable TLS on the IngressRoute                                                                                                   | `false`                  |
+| `ingressRoute.tls.secretName`      | Name of the Secret holding the TLS certificate (in the release namespace)                                                        | `""`                     |
+| `ingressRoute.tls.certResolver`    | Traefik certificate resolver (ACME) used to generate the certificate, e.g. letsencrypt                                           | `""`                     |
+| `ingressRoute.tls.options.name`    | Name of the TLSOption applied to the route                                                                                       | `""`                     |
+| `ingressRoute.tls.options.namespace` | Namespace of the TLSOption. Defaults to the release namespace.                                                                | `""`                     |
+| `ingressRoute.extraHosts`          | An array with additional hostname(s) to be covered with the IngressRoute record                                                  | `[]`                     |
+| `ingress.enabled`                  | Enable ingress record generation for vaultwarden. NOTE: mutually exclusive with ingressRoute.enabled — enable only one.          | `true`                   |
 | `ingress.pathType`                 | Ingress path type                                                                                                                | `ImplementationSpecific` |
 | `ingress.apiVersion`               | Force Ingress API version (automatically detected if not set)                                                                    | `""`                     |
 | `ingress.hostname`                 | Default host for the ingress record                                                                                              | `vaultwarden.local`      |
-| `ingress.ingressClassName`         | IngressClass that will be be used to implement the Ingress (Kubernetes 1.18+)                                                    | `nginx`                  |
-| `ingress.ingressControllerType`    | ingressControllerType that will be be used to implement the Ingress specific annotations (Ex. nginx or traefik)                  | `nginx`                  |
+| `ingress.ingressClassName`         | IngressClass that will be be used to implement the Ingress (Kubernetes 1.18+)                                                    | `""`                     |
 | `ingress.path`                     | Default path for the ingress record                                                                                              | `/`                      |
 | `ingress.annotations`              | Additional annotations for the Ingress resource. To enable certificate autogeneration, place here your cert-manager annotations. | `{}`                     |
 | `ingress.tls`                      | Enable TLS configuration for the host defined at `ingress.hostname` parameter                                                    | `false`                  |

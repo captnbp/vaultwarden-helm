@@ -1,4 +1,4 @@
-{{- if and (eq .Values.ingress.ingressControllerType "traefik") .Values.tls.enabled }}
+{{- if and .Values.ingressRoute.enabled .Values.tls.enabled }}
 {{- $releaseNamespace := .Release.Namespace }}
 {{- $clusterDomain := .Values.clusterDomain }}
 {{- $serviceName := include "common.names.fullname" . }}

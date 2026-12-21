@@ -480,11 +480,77 @@ service:
   ipFamilies: []
 
 
-## vaultwarden ingress parameters
+## vaultwarden IngressRoute (Traefik CRD) parameters
+## NOTE: ingressRoute and ingress are mutually exclusive — enable only one.
+##
+ingressRoute:
+  ## @param ingressRoute.enabled Enable IngressRoute (Traefik CRD) generation for vaultwarden
+  ##
+  enabled: false
+  ## @param ingressRoute.apiVersion Force IngressRoute API version: traefik.io/v1alpha1 (Traefik v3, default) or traefik.containo.us/v1alpha1 (Traefik v2)
+  ##
+  apiVersion: traefik.io/v1alpha1
+  ## @param ingressRoute.hostname Default host for the IngressRoute record
+  ##
+  hostname: vaultwarden.local
+  ## @param ingressRoute.path Default path for the IngressRoute record
+  ##
+  path: /
+  ## @param ingressRoute.entryPoints [array] Traefik entryPoints the IngressRoute binds to (e.g. websecure). Empty binds to all entry points.
+  ## e.g:
+  ## entryPoints:
+  ##   - websecure
+  ##
+  entryPoints: []
+  ## @param ingressRoute.annotations Additional annotations for the IngressRoute resource
+  ## e.g:
+  ## annotations:
+  ##   external-dns.alpha.kubernetes.io/hostname: vaultwarden.example.com
+  ##
+  annotations: {}
+  ## @param ingressRoute.middlewares [array] Traefik Middlewares attached to the IngressRoute routes. A namespace defaults to the release namespace.
+  ## e.g:
+  ## middlewares:
+  ##   - name: my-middleware
+  ##   - name: redirects-to-https
+  ##     namespace: traefik
+  ##
+  middlewares: []
+  ## Frontend TLS of the IngressRoute (between Traefik and the clients)
+  ##
+  tls:
+    ## @param ingressRoute.tls.enabled Enable TLS on the IngressRoute
+    ##
+    enabled: false
+    ## @param ingressRoute.tls.secretName Name of the Secret holding the TLS certificate (in the release namespace)
+    ##
+    secretName: ""
+    ## @param ingressRoute.tls.certResolver Traefik certificate resolver (ACME) used to generate the certificate, e.g. letsencrypt
+    ##
+    certResolver: ""
+    ## TLSOption applied to the route
+    ##
+    options:
+      ## @param ingressRoute.tls.options.name Name of the TLSOption applied to the route
+      ##
+      name: ""
+      ## @param ingressRoute.tls.options.namespace Namespace of the TLSOption. Defaults to the release namespace.
+      ##
+      namespace: ""
+  ## @param ingressRoute.extraHosts An array with additional hostname(s) to be covered with the IngressRoute record
+  ## e.g:
+  ## extraHosts:
+  ##   - name: vaultwarden.local
+  ##     path: /
+  ##
+  extraHosts: []
+
+## vaultwarden ingress parameters (standard Kubernetes Ingress, mutually exclusive with ingressRoute)
 ## ref: http://kubernetes.io/docs/concepts/services-networking/ingress/
 ##
 ingress:
   ## @param ingress.enabled Enable ingress record generation for vaultwarden
+  ## NOTE: mutually exclusive with ingressRoute.enabled — enable only one.
   ##
   enabled: true
   ## @param ingress.pathType Ingress path type
@@ -500,9 +566,7 @@ ingress:
   ## This is supported in Kubernetes 1.18+ and required if you have more than one IngressClass marked as the default for your cluster .
   ## ref: https://kubernetes.io/blog/2020/04/02/improvements-to-the-ingress-api-in-kubernetes-1.18/
   ##
-  ingressClassName: "nginx"
-  ## @param ingress.ingressControllerType ingressControllerType that will be be used to implement the Ingress specific annotations (Ex. nginx or traefik)
-  ingressControllerType: "nginx"
+  ingressClassName: ""
   ## @param ingress.path Default path for the ingress record
   ## NOTE: You may need to set this to '/*' in order to use this with ALB ingress controllers
   ##
@@ -512,7 +576,6 @@ ingress:
   ## ref: https://cert-manager.io/docs/usage/ingress/#supported-annotations
   ## e.g:
   ## annotations:
-  ##   kubernetes.io/ingress.class: nginx
   ##   cert-manager.io/cluster-issuer: cluster-issuer-name
   ##
   annotations: {}
@@ -749,14 +812,7 @@ networkPolicy:
         enabled: true
         namespaceSelector: []
         podSelector: []
-        # For Ingress-Nginx
-        # namespaceSelector:
-        #   kubernetes.io/metadata.name: ingress-nginx
-        # podSelector:
-        #   app.kubernetes.io/component: controller
-        #   app.kubernetes.io/instance: ingress-nginx
-        #   app.kubernetes.io/name: ingress-nginx
-        # Alternative for Traefik:
+        # For Traefik:
         # namespaceSelector:
         #   kubernetes.io/metadata.name: traefik
         # podSelector:

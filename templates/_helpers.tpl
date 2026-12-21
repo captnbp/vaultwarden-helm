@@ -1,6 +1,15 @@
 {{/* vim: set filetype=mustache: */}}
 
 {{/*
+Validate that ingress and ingressRoute are mutually exclusive
+*/}}
+{{- define "vaultwarden.validate.exposure" -}}
+{{- if and .Values.ingressRoute.enabled .Values.ingress.enabled -}}
+{{- fail "ingressRoute.enabled and ingress.enabled are mutually exclusive. Enable only one of them." -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Return the proper vaultwarden image name
 */}}
 {{- define "vaultwarden.image" -}}

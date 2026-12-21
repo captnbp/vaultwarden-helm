@@ -29,7 +29,8 @@ vaultwarden-helm/
 │   ├── _helpers.tpl            # Helpers Helm (noms, images, CNPG)
 │   ├── statefulset.yaml        # Déploiement principal Vaultwarden (StatefulSet + PVC)
 │   ├── service.yaml            # Service ClusterIP
-│   ├── ingress.yaml            # Ingress
+│   ├── ingress.yaml            # Ingress (standard Kubernetes)
+│   ├── ingressroute.yaml       # IngressRoute (Traefik CRD, mutually exclusive with ingress)
 │   ├── configmap.yaml          # ConfigMap (variables d'environnement Vaultwarden)
 │   ├── secrets.yaml            # Secrets (admin token, DB credentials, etc.)
 │   ├── externaldb-secret.yaml  # Secret pour base de données externe (optionnel)
