@@ -7,6 +7,11 @@ TLS is enabled the route targets the same port with scheme https and the
 chart ServersTransport (<fullname>, created in serverstransport.yaml) so
 Traefik trusts the self-signed vaultwarden certificate (Rocket serves TLS
 on the same port via ROCKET_TLS).
+
+When ingressRoute.admin.enabled is true, a second IngressRoute
+(<fullname>-admin) is created for the /admin path with its own middlewares
+and TLS options. Traefik routes /admin to this IngressRoute because its
+rule (PathPrefix(`/admin`)) is longer than the catch-all PathPrefix(`/`).
 */}}
 {{- if .Values.ingressRoute.enabled }}
 {{- include "vaultwarden.validate.exposure" . }}
@@ -80,4 +85,70 @@ spec:
         {{- end }}
     {{- end }}
   {{- end }}
+{{- if .Values.ingressRoute.admin.enabled }}
+---
+apiVersion: {{ .Values.ingressRoute.apiVersion | default "traefik.io/v1alpha1" }}
+kind: IngressRoute
+metadata:
+  name: {{ $fullname }}-admin
+  namespace: {{ include "common.names.namespace" . | quote }}
+  labels: {{- include "common.labels.standard" ( dict "customLabels" .Values.commonLabels "context" $ ) | nindent 4 }}
+    app.kubernetes.io/component: vaultwarden-admin
+  {{- if or .Values.ingressRoute.annotations .Values.commonAnnotations }}
+  annotations: {{- include "common.tplvalues.merge" ( dict "values" ( list .Values.ingressRoute.annotations .Values.commonAnnotations ) "context" . ) | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingressRoute.entryPoints }}
+  entryPoints: {{- toYaml . | nindent 4 }}
+  {{- end }}
+  routes:
+    {{- range $hosts }}
+    - match: {{ printf "Host(`%s`) && PathPrefix(`%s`)" .name $.Values.ingressRoute.admin.path | quote }}
+      kind: Rule
+      {{- $adminMiddlewares := default $.Values.ingressRoute.middlewares $.Values.ingressRoute.admin.middlewares }}
+      {{- if $adminMiddlewares }}
+      middlewares:
+        {{- range $adminMiddlewares }}
+        - name: {{ .name }}
+          {{- if .namespace }}
+          namespace: {{ .namespace | quote }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+      services:
+        - name: {{ $fullname }}
+          port: {{ $.Values.containerPorts.http }}
+          {{- if $.Values.tls.enabled }}
+          scheme: https
+          serversTransport: {{ $fullname }}
+          {{- end }}
+    {{- end }}
+  {{- if or .Values.ingressRoute.admin.tls.enabled .Values.ingressRoute.admin.tls.secretName .Values.ingressRoute.admin.tls.certResolver }}
+  tls:
+    {{- if .Values.ingressRoute.admin.tls.secretName }}
+    secretName: {{ .Values.ingressRoute.admin.tls.secretName | quote }}
+    {{- end }}
+    {{- if .Values.ingressRoute.admin.tls.certResolver }}
+    certResolver: {{ .Values.ingressRoute.admin.tls.certResolver | quote }}
+    {{- end }}
+    {{- if .Values.ingressRoute.admin.tls.options.name }}
+    options:
+      name: {{ .Values.ingressRoute.admin.tls.options.name }}
+      {{- if .Values.ingressRoute.admin.tls.options.namespace }}
+      namespace: {{ .Values.ingressRoute.admin.tls.options.namespace | quote }}
+      {{- end }}
+    {{- end }}
+    {{- if $hosts }}
+    {{- $domains := list }}
+    {{- range $hosts }}
+    {{- $domains = append $domains .name }}
+    {{- end }}
+    domains:
+      - main: {{ index $domains 0 | quote }}
+        {{- if gt (len $domains) 1 }}
+        sans: {{- rest $domains | toYaml | nindent 10 }}
+        {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
 {{- end }}

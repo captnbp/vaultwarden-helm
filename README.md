@@ -362,6 +362,14 @@ $ helm delete --purge my-release
 | `ingressRoute.tls.options.name`    | Name of the TLSOption applied to the route                                                                                       | `""`                     |
 | `ingressRoute.tls.options.namespace` | Namespace of the TLSOption. Defaults to the release namespace.                                                                | `""`                     |
 | `ingressRoute.extraHosts`          | An array with additional hostname(s) to be covered with the IngressRoute record                                                  | `[]`                     |
+| `ingressRoute.admin.enabled`       | Enable a dedicated IngressRoute for /admin (separate middlewares and TLS options)                                                   | `false`                  |
+| `ingressRoute.admin.path`          | Path prefix for the admin endpoint                                                                                                   | `/admin`                 |
+| `ingressRoute.admin.middlewares`   | Traefik Middlewares for the /admin route. Defaults to ingressRoute.middlewares when empty.                                          | `[]`                     |
+| `ingressRoute.admin.tls.enabled`   | Enable TLS on the /admin IngressRoute                                                                                                | `false`                  |
+| `ingressRoute.admin.tls.secretName` | Name of the Secret holding the TLS certificate for /admin                                                                            | `""`                     |
+| `ingressRoute.admin.tls.certResolver` | Traefik certificate resolver (ACME) for /admin                                                                                     | `""`                     |
+| `ingressRoute.admin.tls.options.name` | Name of the TLSOption applied to the /admin route                                                                                   | `""`                     |
+| `ingressRoute.admin.tls.options.namespace` | Namespace of the TLSOption for /admin. Defaults to the release namespace.                                                        | `""`                     |
 | `ingress.enabled`                  | Enable ingress record generation for vaultwarden. NOTE: mutually exclusive with ingressRoute.enabled — enable only one.          | `true`                   |
 | `ingress.pathType`                 | Ingress path type                                                                                                                | `ImplementationSpecific` |
 | `ingress.apiVersion`               | Force Ingress API version (automatically detected if not set)                                                                    | `""`                     |

@@ -544,6 +544,45 @@ ingressRoute:
   ##     path: /
   ##
   extraHosts: []
+  ## Dedicated IngressRoute for the /admin endpoint, allowing separate middlewares and TLS options.
+  ## Traefik routes /admin to this IngressRoute (longer rule wins over the catch-all PathPrefix(`/`)).
+  ##
+  admin:
+    ## @param ingressRoute.admin.enabled Enable a dedicated IngressRoute for /admin
+    ##
+    enabled: false
+    ## @param ingressRoute.admin.path Path prefix for the admin endpoint
+    ##
+    path: /admin
+    ## @param ingressRoute.admin.middlewares [array] Traefik Middlewares attached to the /admin route. Defaults to ingressRoute.middlewares when empty.
+    ## e.g:
+    ## middlewares:
+    ##   - name: admin-auth
+    ##   - name: admin-ipwhitelist
+    ##     namespace: traefik
+    ##
+    middlewares: []
+    ## Frontend TLS of the /admin IngressRoute (independent from the main IngressRoute TLS)
+    ##
+    tls:
+      ## @param ingressRoute.admin.tls.enabled Enable TLS on the /admin IngressRoute
+      ##
+      enabled: false
+      ## @param ingressRoute.admin.tls.secretName Name of the Secret holding the TLS certificate (in the release namespace)
+      ##
+      secretName: ""
+      ## @param ingressRoute.admin.tls.certResolver Traefik certificate resolver (ACME) used to generate the certificate, e.g. letsencrypt
+      ##
+      certResolver: ""
+      ## TLSOption applied to the /admin route
+      ##
+      options:
+        ## @param ingressRoute.admin.tls.options.name Name of the TLSOption applied to the /admin route
+        ##
+        name: ""
+        ## @param ingressRoute.admin.tls.options.namespace Namespace of the TLSOption. Defaults to the release namespace.
+        ##
+        namespace: ""
 
 ## vaultwarden ingress parameters (standard Kubernetes Ingress, mutually exclusive with ingressRoute)
 ## ref: http://kubernetes.io/docs/concepts/services-networking/ingress/
