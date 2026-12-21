@@ -32,6 +32,9 @@ data:
   SIGNUPS_DOMAINS_WHITELIST: {{ .Values.signupDomains | quote }}
   SIGNUPS_VERIFY: {{ .Values.signupsVerify | quote }}
   WEB_VAULT_ENABLED: {{ .Values.webVaultEnabled | quote }}
+  ENFORCE_SINGLE_ORG_WITH_RESET_PW_POLICY: {{ .Values.enforceSingleOrgWithResetPwPolicy | quote }}
+  SSO_TRUSTED_DEVICE_ENCRYPTION: {{ .Values.ssoTrustedDeviceEncryption | quote }}
+  EXPERIMENTAL_CUSTOM_ROLES: {{ .Values.experimentalCustomRoles | quote }}
 
 {{- if ne "default" .Values.database.type }}
 ---

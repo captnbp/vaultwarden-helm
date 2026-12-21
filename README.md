@@ -231,7 +231,7 @@ $ helm delete --purge my-release
 | ------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------- |
 | `image.registry`    | Vaultwarden image registry                                                                                  | `docker.io`          |
 | `image.repository`  | Vaultwarden image repository                                                                                | `vaultwarden/server` |
-| `image.tag`         | Vaultwarden image tag (immutable tags are recommended)                                                      | `1.35.2-alpine`      |
+| `image.tag`         | Vaultwarden image tag (immutable tags are recommended)                                                      | `1.38.0-alpine`      |
 | `image.digest`      | Vaultwarden image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag | `""`                 |
 | `image.pullPolicy`  | Vaultwarden image pull policy                                                                               | `IfNotPresent`       |
 | `image.pullSecrets` | Specify docker-registry secret names as an array                                                            | `[]`                 |
@@ -249,11 +249,19 @@ $ helm delete --purge my-release
 | `signupDomains`      | List of domain names for users allowed to register                              | `example.com` |
 | `signupsVerify`      | Whether to require account verification for newly-registered users.             | `true`        |
 | `showPassHint`       | Whether a password hint should be shown in the page.                            | `false`       |
+| `enforceSingleOrgWithResetPwPolicy` | Enforce single organization policy for accounts with reset password policy. Defaults to true since Vaultwarden 1.38.0. | `true` |
 | `command`            | Override default container command (useful when using custom images)            | `[]`          |
 | `args`               | Override default container args (useful when using custom images)               | `[]`          |
 | `extraEnvVars`       | Extra environment variables to be set on vaultwarden container                  | `[]`          |
 | `extraEnvVarsCM`     | Name of existing ConfigMap containing extra env vars                            | `""`          |
 | `extraEnvVarsSecret` | Name of existing Secret containing extra env vars                               | `""`          |
+
+### SSO / Experimental features
+
+| Name                             | Description                                                                                          | Value   |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------- | ------- |
+| `ssoTrustedDeviceEncryption`     | Enable trusted device encryption for SSO. On a trusted device, SSO login also unlocks the vault.    | `false` |
+| `experimentalCustomRoles`        | Enable experimental custom roles with granular permissions instead of the legacy Manager role.       | `false` |
 
 ### vaultwarden statefulset parameters
 

@@ -74,7 +74,7 @@ diagnosticMode:
 image:
   registry: docker.io
   repository: vaultwarden/server
-  tag: 1.37.5-alpine
+  tag: 1.38.0-alpine
   digest: ""
   ## Specify a imagePullPolicy
   ## Defaults to 'Always' if image tag is 'latest', else set to 'IfNotPresent'
@@ -129,6 +129,21 @@ signupsVerify: "true"
 ## @param showPassHint Whether a password hint should be shown in the page.
 ##
 showPassHint: "false"
+## @param enforceSingleOrgWithResetPwPolicy Enforce single organization policy for accounts with reset password policy.
+## Defaults to true since Vaultwarden 1.38.0 to match Bitwarden. Set to false to keep the old behaviour.
+##
+enforceSingleOrgWithResetPwPolicy: true
+
+## @section SSO / Experimental features
+##
+## @param ssoTrustedDeviceEncryption Enable trusted device encryption for SSO (SSO_TRUSTED_DEVICE_ENCRYPTION).
+## When enabled, SSO users can trust a device. On a trusted device, logging in with SSO also unlocks the vault.
+##
+ssoTrustedDeviceEncryption: false
+## @param experimentalCustomRoles Enable experimental custom roles (EXPERIMENTAL_CUSTOM_ROLES).
+## Members can get a Custom role with granular permissions instead of the legacy Manager role.
+##
+experimentalCustomRoles: false
 
 ## @param command Override default container command (useful when using custom images)
 ##

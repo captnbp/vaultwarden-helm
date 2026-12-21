@@ -47,6 +47,53 @@ vaultwarden-helm/
 └── plan-netpols.md             # Plan de conception des NetworkPolicies
 ```
 
+## Upgrade de Vaultwarden (demande manuelle)
+
+Quand on demande explicitement d'upgrader Vaultwarden, suivre ce processus :
+
+### 1. Récupérer la dernière release stable
+
+Aller chercher la dernière release stable sur <https://github.com/dani-garcia/vaultwarden/releases/> (ignorer les pre-releases). Noter le numéro de version (ex. `1.38.0`).
+
+### 2. Lire les release notes
+
+Lire attentivement les release notes de la version cible sur GitHub. Identifier :
+
+- **Breaking changes** : changements incompatibles (variables d'environnement renommées/supprimées, comportements par défaut modifiés, prérequis système changés, etc.)
+- **Nouvelles options** : nouvelles variables d'environnement ou fonctionnalités ajoutées
+- **Corrections** : bugs corrigés (informatif)
+
+### 3. Analyser l'impact sur le chart
+
+#### S'il y a des breaking changes
+
+- Proposer une implémentation dans le chart pour gérer le changement (ex. migration de clé de valeur, nouveau comportement par défaut, ajout d'une valeur de compatibilité).
+- Documenter le breaking change dans le commit et éventuellement dans le README.
+- **Bump de version mineure du chart** (`x.Y+1.0`).
+
+#### S'il y a de nouvelles options
+
+- Les ajouter dans `values.yaml` avec les annotations Bitnami (`## @param`, `## @section`) appropriées.
+- Les rendre configurables via le ConfigMap ou les variables d'environnement du StatefuSet (`templates/configmap.yaml`, `templates/statefulset.yaml`).
+- Mettre à jour `README.md` (tableau des paramètres généré via readme-generator).
+- **Bump de version mineure du chart** (`x.Y+1.0`).
+
+#### S'il n'y a ni breaking change ni nouvelle option
+
+- Simple bump de l'image : mettre à jour `image.tag` dans `values.yaml`, `appVersion` et l'annotation `artifacthub.io/images` dans `Chart.yaml`.
+- **Bump de version patch du chart** (`x.y.Z+1`).
+
+### 4. Appliquer les changements
+
+1. Mettre à jour `image.tag` dans `values.yaml` avec le nouveau tag (ex. `1.38.0-alpine`).
+2. Mettre à jour `appVersion` dans `Chart.yaml`.
+3. Mettre à jour l'annotation `artifacthub.io/images` dans `Chart.yaml`.
+4. Si nouvelles options : les ajouter dans `values.yaml` + templates concernés.
+5. Si breaking changes : implémenter la gestion dans les templates.
+6. Incrémenter `version` dans `Chart.yaml` (patch ou mineure selon le cas).
+7. Régénérer le README si `values.yaml` a changé.
+8. Valider avec `helm dependency update && helm lint . && helm template . --debug`.
+
 ## Release d'une nouvelle version du chart
 
 ### 1. Déterminer le type de bump de version
